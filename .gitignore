@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.cache/
+db.sqlite3
+# Price lists are supplied by the user, not redistributed here.
+/data/*
+!/data/us_places.csv

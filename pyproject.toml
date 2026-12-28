@@ -1,0 +1,34 @@
+[project]
+name = "django-fuel"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.1,<6.2",
+    "djangorestframework>=3.18.3",
+    "httpx>=0.29.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=6.1.4",
+    "djangorestframework-stubs>=3.18.2",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "DJ"]
+ignore = ["RUF012"]  # Django declares Meta options and migrations as plain lists
+
+[tool.pyright]
+include = ["config", "trips", "scripts", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
