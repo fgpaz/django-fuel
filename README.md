@@ -47,6 +47,10 @@ GET /api/route/?start=New York, NY&finish=Los Angeles, CA
 
 Open `map_url` in a browser to see the route and its stops.
 
+To try it in Postman, import
+[`django-fuel.postman_collection.json`](django-fuel.postman_collection.json). It covers valid trips and
+errors, and expects the server at `http://127.0.0.1:8000` (change `base_url` otherwise).
+
 | Status | Meaning |
 |---|---|
 | 400 | Missing input, or a location that is not in the USA |

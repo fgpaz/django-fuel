@@ -1,0 +1,326 @@
+{
+  "info": {
+    "name": "django-fuel",
+    "description": "Plans a US route and its cheapest fuel stops. Start the server first; change base_url if it is not on port 8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Chicago to Dallas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Total equals the sum of the stops', () => {",
+              "  const cents = body.fuel_stops.reduce((sum, stop) => sum + Math.round(stop.cost_usd * 100), 0);",
+              "  pm.expect(cents).to.eql(Math.round(body.total_fuel_cost_usd * 100));",
+              "});",
+              "pm.test('No stretch is longer than 500 miles', () => {",
+              "  const miles = [0, ...body.fuel_stops.map(stop => stop.route_mile), body.distance_miles];",
+              "  miles.slice(1).forEach((mile, i) => pm.expect(mile - miles[i]).to.be.at.most(500.1));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Five stops. One external call the first time; send it again to see the cached answer.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Chicago, IL&finish=Dallas, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "finish",
+              "value": "Dallas, TX"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. New York to Los Angeles",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Total equals the sum of the stops', () => {",
+              "  const cents = body.fuel_stops.reduce((sum, stop) => sum + Math.round(stop.cost_usd * 100), 0);",
+              "  pm.expect(cents).to.eql(Math.round(body.total_fuel_cost_usd * 100));",
+              "});",
+              "pm.test('No stretch is longer than 500 miles', () => {",
+              "  const miles = [0, ...body.fuel_stops.map(stop => stop.route_mile), body.distance_miles];",
+              "  miles.slice(1).forEach((mile, i) => pm.expect(mile - miles[i]).to.be.at.most(500.1));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Coast to coast, with many stops. Open map_url in a browser.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Street address to city",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Total equals the sum of the stops', () => {",
+              "  const cents = body.fuel_stops.reduce((sum, stop) => sum + Math.round(stop.cost_usd * 100), 0);",
+              "  pm.expect(cents).to.eql(Math.round(body.total_fuel_cost_usd * 100));",
+              "});",
+              "pm.test('No stretch is longer than 500 miles', () => {",
+              "  const miles = [0, ...body.fuel_stops.map(stop => stop.route_mile), body.distance_miles];",
+              "  miles.slice(1).forEach((mile, i) => pm.expect(mile - miles[i]).to.be.at.most(500.1));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "The address needs one extra geocoding call.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=1600 Pennsylvania Ave NW, Washington DC&finish=Miami, FL",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "1600 Pennsylvania Ave NW, Washington DC"
+            },
+            {
+              "key": "finish",
+              "value": "Miami, FL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Short trip",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Nothing to buy', () => pm.expect([body.fuel_stops.length, body.total_fuel_cost_usd]).to.eql([0, '0.00']));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Within the initial tank: no stops, cost 0.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Dallas, TX&finish=Houston, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dallas, TX"
+            },
+            {
+              "key": "finish",
+              "value": "Houston, TX"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Outside the USA",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('Explains the problem', () => pm.expect(body.detail).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Rejected with 400.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Toronto, ON&finish=Miami, FL",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Toronto, ON"
+            },
+            {
+              "key": "finish",
+              "value": "Miami, FL"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. No driving route",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+              "const body = pm.response.json();",
+              "pm.test('Explains the problem', () => pm.expect(body.detail).to.be.a('string'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Rejected with 422.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Honolulu, HI&finish=Denver, CO",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Honolulu, HI"
+            },
+            {
+              "key": "finish",
+              "value": "Denver, CO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Missing finish",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('Names the missing field', () => pm.expect(body).to.have.property('finish'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Rejected with 400, without external calls.",
+        "url": {
+          "raw": "{{base_url}}/api/route/?start=Chicago, IL",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route",
+            ""
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
